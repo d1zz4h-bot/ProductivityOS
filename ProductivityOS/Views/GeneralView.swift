@@ -9,23 +9,7 @@ struct GeneralView: View {
             SortDescriptor<TaskItem>(\.priority, order: .reverse),
             SortDescriptor<TaskItem>(\.createdAt, order: .forward)
         ]
-    ) private var allTasks: [TaskItem]
-    
-    var tasks: [TaskItem] {
-        allTasks.sorted { task1, task2 in
-            if let due1 = task1.dueDate, let due2 = task2.dueDate {
-                return due1 < due2
-            } else if task1.dueDate != nil {
-                return true
-            } else if task2.dueDate != nil {
-                return false
-            }
-            if task1.priority != task2.priority {
-                return task1.priority > task2.priority
-            }
-            return task1.createdAt < task2.createdAt
-        }
-    }
+    ) private var tasks: [TaskItem]
     
     @State private var showingAddTask = false
     
