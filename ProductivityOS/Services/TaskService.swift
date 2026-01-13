@@ -50,14 +50,26 @@ class TaskService {
                 (project == nil || task.project?.id == project?.id)
             },
             sortBy: [
-                SortDescriptor(\.dueDate, order: .forward),
-                SortDescriptor(\.priority, order: .reverse),
-                SortDescriptor(\.createdAt, order: .forward)
+                SortDescriptor<TaskItem>(\.priority, order: .reverse),
+                SortDescriptor<TaskItem>(\.createdAt, order: .forward)
             ]
         )
         
         do {
-            return try modelContext.fetch(descriptor)
+            let tasks = try modelContext.fetch(descriptor)
+            return tasks.sorted { task1, task2 in
+                if let due1 = task1.dueDate, let due2 = task2.dueDate {
+                    return due1 < due2
+                } else if task1.dueDate != nil {
+                    return true
+                } else if task2.dueDate != nil {
+                    return false
+                }
+                if task1.priority != task2.priority {
+                    return task1.priority > task2.priority
+                }
+                return task1.createdAt < task2.createdAt
+            }
         } catch {
             return []
         }
@@ -65,7 +77,7 @@ class TaskService {
     
     func fetchAllProjects() -> [ProjectItem] {
         let descriptor = FetchDescriptor<ProjectItem>(
-            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+            sortBy: [SortDescriptor<ProjectItem>(\.createdAt, order: .reverse)]
         )
         do {
             return try modelContext.fetch(descriptor)
@@ -87,7 +99,7 @@ class TaskService {
     
     func fetchAllRoutines() -> [RoutineItem] {
         let descriptor = FetchDescriptor<RoutineItem>(
-            sortBy: [SortDescriptor(\.title, order: .forward)]
+            sortBy: [SortDescriptor<RoutineItem>(\.title, order: .forward)]
         )
         do {
             return try modelContext.fetch(descriptor)

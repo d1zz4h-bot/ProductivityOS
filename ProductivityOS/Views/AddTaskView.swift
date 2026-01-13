@@ -5,7 +5,7 @@ struct AddTaskView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     
-    @Query(sort: [SortDescriptor(\.title)]) private var projects: [ProjectItem]
+    @Query(sort: [SortDescriptor<ProjectItem>(\.title)]) private var projects: [ProjectItem]
     
     let category: String
     let project: ProjectItem?

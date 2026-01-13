@@ -6,11 +6,26 @@ struct TasksView: View {
     @Query(
         filter: #Predicate<TaskItem> { $0.status == "active" && $0.category == "task" },
         sort: [
-            SortDescriptor(\.dueDate, order: .forward),
-            SortDescriptor(\.priority, order: .reverse),
-            SortDescriptor(\.createdAt, order: .forward)
+            SortDescriptor<TaskItem>(\.priority, order: .reverse),
+            SortDescriptor<TaskItem>(\.createdAt, order: .forward)
         ]
-    ) private var tasks: [TaskItem]
+    ) private var allTasks: [TaskItem]
+    
+    var tasks: [TaskItem] {
+        allTasks.sorted { task1, task2 in
+            if let due1 = task1.dueDate, let due2 = task2.dueDate {
+                return due1 < due2
+            } else if task1.dueDate != nil {
+                return true
+            } else if task2.dueDate != nil {
+                return false
+            }
+            if task1.priority != task2.priority {
+                return task1.priority > task2.priority
+            }
+            return task1.createdAt < task2.createdAt
+        }
+    }
     
     @State private var showingAddTask = false
     

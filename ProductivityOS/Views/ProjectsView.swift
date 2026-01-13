@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct ProjectsView: View {
-    @Query(sort: [SortDescriptor(\.createdAt, order: .reverse)]) private var projects: [ProjectItem]
+    @Query(sort: [SortDescriptor<ProjectItem>(\.createdAt, order: .reverse)]) private var projects: [ProjectItem]
     @State private var showingAddProject = false
     
     var body: some View {
