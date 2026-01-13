@@ -3,7 +3,7 @@ import SwiftData
 
 struct RoutineView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: [SortDescriptor<RoutineItem>(\.title)]) private var routines: [RoutineItem]
+    @Query(sort: [SortDescriptor<RoutineItem>(\.title, order: .forward)]) private var routines: [RoutineItem]
     @State private var showingAddRoutine = false
     
     var body: some View {

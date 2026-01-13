@@ -43,12 +43,28 @@ class TaskService {
     }
     
     func fetchActiveTasks(category: String? = nil, project: ProjectItem? = nil) -> [TaskItem] {
-        var descriptor = FetchDescriptor<TaskItem>(
-            predicate: #Predicate { task in
-                task.status == "active" &&
-                (category == nil || task.category == category) &&
-                (project == nil || task.project?.id == project?.id)
-            },
+        let predicate: Predicate<TaskItem>
+        
+        if let category = category, let project = project {
+            predicate = #Predicate<TaskItem> { task in
+                task.status == "active" && task.category == category && task.project?.id == project.id
+            }
+        } else if let category = category {
+            predicate = #Predicate<TaskItem> { task in
+                task.status == "active" && task.category == category
+            }
+        } else if let project = project {
+            predicate = #Predicate<TaskItem> { task in
+                task.status == "active" && task.project?.id == project.id
+            }
+        } else {
+            predicate = #Predicate<TaskItem> { task in
+                task.status == "active"
+            }
+        }
+        
+        let descriptor = FetchDescriptor<TaskItem>(
+            predicate: predicate,
             sortBy: [
                 SortDescriptor<TaskItem>(\.priority, order: .reverse),
                 SortDescriptor<TaskItem>(\.createdAt, order: .forward)

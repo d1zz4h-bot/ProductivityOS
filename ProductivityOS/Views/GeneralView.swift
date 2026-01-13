@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct GeneralView: View {
+    @Environment(\.modelContext) private var modelContext
     @Query(
         filter: #Predicate<TaskItem> { $0.status == "active" && $0.category == "general" },
         sort: [
